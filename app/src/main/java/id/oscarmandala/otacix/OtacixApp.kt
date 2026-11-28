@@ -14,6 +14,7 @@ import id.oscarmandala.otacix.util.Tier
 class OtacixApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
+        instance = this
         store = Store(this)
         tier = Device.resolve(this, store.db.value.perf)
         repo = Repo()
@@ -35,6 +36,7 @@ class OtacixApp : Application(), ImageLoaderFactory {
     }
 
     companion object {
+        lateinit var instance: OtacixApp
         lateinit var store: Store
         lateinit var repo: Repo
         lateinit var player: PlayerController

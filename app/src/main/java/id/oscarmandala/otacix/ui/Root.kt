@@ -98,6 +98,7 @@ class UiState {
     var playlist by mutableStateOf<String?>(null)     // "liked" atau id playlist
     var poster by mutableStateOf(false)
     var lyricVideo by mutableStateOf(false)
+    var lyricSel by mutableStateOf<Pair<Long, Long>?>(null)   // bagian lirik terpilih dari pemutar: (mulai ms, durasi ms)
     var posterFor by mutableStateOf<String?>(null)
     var pendingSearch by mutableStateOf<String?>(null)
     var menu by mutableStateOf<Track?>(null)
@@ -221,8 +222,7 @@ private fun AppContent(ui: UiState) {
             enter = slideInVertically(tween(320)) { it } + fadeIn(tween(200)),
             exit = slideOutVertically(tween(260)) { it } + fadeOut(tween(200)),
         ) {
-            Box(Modifier.fillMaxSize().background(Navy)) {
-                AuroraBackground(accent)
+            Box(Modifier.fillMaxSize().background(Color(0xFF05070C))) {
                 LyricVideoScreen(ui)
             }
         }

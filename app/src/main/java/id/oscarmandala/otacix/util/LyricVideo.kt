@@ -18,6 +18,9 @@ import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
+import androidx.core.content.res.ResourcesCompat
+import id.oscarmandala.otacix.OtacixApp
+import id.oscarmandala.otacix.R
 import id.oscarmandala.otacix.data.LyricLine
 import id.oscarmandala.otacix.data.Track
 import id.oscarmandala.otacix.data.Yt
@@ -37,13 +40,14 @@ object LyricVideo {
     val styleNames = listOf("Fokus", "Lirik", "Kartu pemutar")
     val ratioNames = listOf("1:1", "4:5", "9:16", "16:9")
     val bgNames = listOf("Kaca", "Polos", "Buram", "Gradasi")
-    val fontNames = listOf("Sans", "Ramping", "Serif", "Santai", "Mono")
+    val fontNames = listOf("Plus Jakarta Sans", "Rubik", "Sans", "Ramping", "Serif", "Santai", "Mono")
     val weightNames = listOf("Biasa", "Sedang", "Tebal", "Sangat tebal")
+    val alignNames = listOf("Otomatis", "Kiri", "Tengah", "Kanan")
 
     const val FPS = 30
     const val MAX_SEC = 45
 
-    class Params(val style: Int, val ratio: Int, val bg: Int, val font: Int, val weight: Int)
+    class Params(val style: Int, val ratio: Int, val bg: Int, val font: Int, val weight: Int, val align: Int = 0)
 
     class Assets(val track: Track, val cover: Bitmap?, val accent: Int)
 
@@ -75,9 +79,19 @@ object LyricVideo {
 
     // ------------------------------------------------------------------ RENDER
     private fun typeface(font: Int, weight: Int): Typeface {
-        val fam = when (font) { 0 -> "sans-serif"; 1 -> "sans-serif-condensed"; 2 -> "serif"; 3 -> "casual"; else -> "monospace" }
+        val w = weight.coerceIn(0, 3)
+        // huruf yang disertakan di aplikasi (res/font): 0 = Plus Jakarta Sans, 1 = Rubik
+        val res = when (font) {
+            0 -> intArrayOf(R.font.plusjakartasans_regular, R.font.plusjakartasans_medium, R.font.plusjakartasans_bold, R.font.plusjakartasans_extrabold)[w]
+            1 -> intArrayOf(R.font.rubik_regular, R.font.rubik_medium, R.font.rubik_bold, R.font.rubik_black)[w]
+            else -> 0
+        }
+        if (res != 0) {
+            try { ResourcesCompat.getFont(OtacixApp.instance, res)?.let { return it } } catch (_: Exception) { }
+        }
+        val fam = when (font) { 3 -> "sans-serif-condensed"; 4 -> "serif"; 5 -> "casual"; 6 -> "monospace"; else -> "sans-serif" }
         val base = Typeface.create(fam, Typeface.NORMAL)
-        val wt = intArrayOf(400, 500, 700, 900)[weight.coerceIn(0, 3)]
+        val wt = intArrayOf(400, 500, 700, 900)[w]
         return if (Build.VERSION.SDK_INT >= 28) Typeface.create(base, wt, false)
         else Typeface.create(base, if (wt >= 700) Typeface.BOLD else Typeface.NORMAL)
     }
@@ -91,9 +105,11 @@ object LyricVideo {
         private val lines = allLines.filter { it.timeMs >= startMs - 1 && it.timeMs < startMs + durMs && it.text.isNotBlank() }
         private val bg: Bitmap = makeBg()
         private val tf = typeface(p.font, p.weight)
+        private val tfReg = typeface(p.font, 0)
         private val cardStyle = when (p.bg) { 0 -> 2; 1 -> 0; 2 -> 1; else -> 5 }
 
-        private val centered = p.style != 0
+        // rata teks: 0 kiri, 1 tengah, 2 kanan (Otomatis: gaya Fokus kiri, lainnya tengah)
+        private val al = when (p.align) { 1 -> 0; 2 -> 1; 3 -> 2; else -> if (p.style == 0) 0 else 1 }
         private val textSize = (if (p.style == 0) 56f else 44f) * u
         private val textW = ((if (p.style == 2) 0.8f else 1f) * w - 2 * 56f * u).toInt().coerceAtLeast(40)
         private val layouts: List<StaticLayout> = lines.map { l ->
@@ -102,7 +118,7 @@ object LyricVideo {
             tp.typeface = tf
             tp.color = 0xFFFFFFFF.toInt()
             StaticLayout.Builder.obtain(l.text, 0, l.text.length, tp, textW)
-                .setAlignment(if (centered) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
+                .setAlignment(when (al) { 1 -> Layout.Alignment.ALIGN_CENTER; 2 -> Layout.Alignment.ALIGN_OPPOSITE; else -> Layout.Alignment.ALIGN_NORMAL })
                 .setLineSpacing(0f, 1.05f)
                 .build()
         }
@@ -178,7 +194,7 @@ object LyricVideo {
             val hi = (lo + 1).coerceAtMost(layouts.lastIndex)
             val frac = pos - lo
             val y0 = tops[lo] + (tops[hi] - tops[lo]) * frac
-            val x = if (centered) (w - textW) / 2f else 56f * u
+            val x = when (al) { 1 -> (w - textW) / 2f; 2 -> w - 56f * u - textW; else -> 56f * u }
             val top = 130f * u
             val bottom = h - 120f * u
             for (i in layouts.indices) {
@@ -222,7 +238,10 @@ object LyricVideo {
             val progress = ((startMs + tMs) / 1000f / a.track.dur.coerceAtLeast(1)).coerceIn(0f, 1f)
             c.save()
             c.translate(cx, cy); c.scale(k, k)
-            PosterRenderer.drawCardFace(c, a.cover, a.track.cover, a.track, cardStyle, a.accent, progress, lyric = line, elapsedSec = ((startMs + tMs) / 1000L).toInt())
+            PosterRenderer.cardFont.set(tfReg to tf)
+            try {
+                PosterRenderer.drawCardFace(c, a.cover, a.track.cover, a.track, cardStyle, a.accent, progress, lyric = line, elapsedSec = ((startMs + tMs) / 1000L).toInt())
+            } finally { PosterRenderer.cardFont.set(null) }
             c.restore()
         }
 
@@ -320,10 +339,26 @@ object LyricVideo {
         return Result(out, ok)
     }
 
+    /** Satu gambar diam beresolusi penuh pada detik ke-[atMs] (dari awal bagian) -> untuk tombol gambar. */
+    suspend fun renderStill(p: Params, a: Assets, lines: List<LyricLine>, startMs: Long, durMs: Long, atMs: Long): Bitmap = withContext(Dispatchers.Default) {
+        val (w, h) = dims(p.ratio, 1f)
+        val r = Renderer(p, a, w, h, startMs, durMs, lines)
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        r.draw(b, atMs.coerceIn(0L, durMs))
+        b
+    }
+
+    /** Membagikan gambar PNG; [pkg] = paket aplikasi tujuan (null = pilih sendiri). False bila aplikasi tidak terpasang. */
+    fun shareImage(ctx: Context, bmp: Bitmap, pkg: String? = null): Boolean {
+        val f = File(File(ctx.cacheDir, "posters").apply { mkdirs() }, "otacix-lirik.png")
+        FileOutputStream(f).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return share(ctx, f, pkg, "Bagikan gambar", "image/png")
+    }
+
     /** Membagikan video; [pkg] = paket aplikasi tujuan (null = pilih sendiri). Mengembalikan false bila aplikasi tidak terpasang. */
-    fun share(ctx: Context, f: File, pkg: String? = null, chooser: String = "Bagikan video"): Boolean {
+    fun share(ctx: Context, f: File, pkg: String? = null, chooser: String = "Bagikan video", mime: String = "video/mp4"): Boolean {
         val uri: Uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
-        val i = Intent(Intent.ACTION_SEND).setType("video/mp4")
+        val i = Intent(Intent.ACTION_SEND).setType(mime)
             .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         return try {
             if (pkg != null) ctx.startActivity(i.setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

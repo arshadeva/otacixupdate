@@ -69,6 +69,23 @@ Terdeteksi otomatis (RAM ≥ 5,5 GB, ≥ 8 inti, Android 10+). Bisa dipaksa di *
   - Setelah jadi: Simpan ke Galeri, **Status WA**, **WA Bisnis**, **Instagram**, atau Bagikan lainnya.
 - Tanpa dependensi baru. Versi 1.2.0 (versionCode 3). Seperti sebelumnya, **belum dikompilasi** di lingkungan pembuatan; bila ada error Build, kirim pesannya.
 
+## Update v1.3
+Mengikuti video update: pemilihan lirik dari pemutar + editor Video Lirik baru.
+- **Pilih lirik di pemutar**: di panel lirik, **tekan lama** satu baris untuk memilih, ketuk baris lain untuk menambah/mengurangi pilihan (baris terpilih tampil dalam kotak gelap). Tombol **Bagikan** membuka Video Lirik langsung dengan bagian itu; tombol **×** membatalkan pilihan.
+- **Sinkron ulang**: bila lirik digulir manual, muncul tombol *Sinkron ulang* untuk kembali mengikuti lagu.
+- **Editor Video Lirik baru**: kontrol segmen satu baris (Gaya, Rasio, Latar, Ketebalan), **Mulai** `1:23 · 18 dtk` dengan tombol −0,5 / +0,5 dtk, **Huruf** berupa menu tarik-turun, dan **Rata** teks (Otomatis / Kiri / Tengah / Kanan).
+- **Pratinjau**: ketuk pratinjau (atau tombol ⏸/▶ di bawah) untuk jeda dan lanjut.
+- **Tombol gambar**: membuat **gambar diam** dari momen pratinjau saat ini (jeda dulu untuk memilih momennya) -> *Gambar siap*.
+- **Progres + Batal**: bilah progres saat video dibuat, dan tombol *Batal* untuk menghentikan.
+- **Layar hasil**: pratinjau hasil, tombol Status WA / Status WA Bisnis / Instagram / Simpan / Lainnya (berlaku untuk video maupun gambar), serta **Ubah** (kembali ke editor) dan **Selesai**.
+- Bagian lirik tetap bisa dipilih manual dan **Auto edit** tetap ada di editor.
+- Tanpa dependensi baru. Versi 1.3.0 (versionCode 4). Belum dikompilasi di lingkungan pembuatan; bila ada error Build, kirim pesannya.
+
+## Update v1.3.1 (disamakan dengan video)
+- **Huruf**: Plus Jakarta Sans (huruf utama seluruh aplikasi) dan Rubik disertakan di `res/font` (lisensi SIL OFL ada di folder `licenses/`). Menu *Huruf* di Video Lirik: Plus Jakarta Sans (bawaan), Rubik, lalu 5 huruf sistem. Huruf pilihan juga dipakai pada gaya *Kartu pemutar*.
+- **Pemutar**: lirik **layar penuh** tanpa kotak (huruf besar, tepi atas/bawah memudar), baris judul dengan sampul kecil + ikon (video lirik, layar kunci, menu ⋯), **bilah tipis** dengan sisa waktu `-5:05`, kontrol ◀◀ ⏸ ▶▶ putih, **slider volume** + ikon Bluetooth (muncul bila terhubung), dan **4 tab bawah**: Lirik, Antrian, Bagikan, Timer tidur. Menu ⋯ berisi Suka, Playlist, Lirik layar kunci, Video lirik, Kecepatan, Bagikan lagu.
+- **Editor Video Lirik**: latar hitam, kontrol segmen abu-abu, urutan Gaya, Rasio, Mulai, Latar, Huruf, Ketebalan, Rata; tombol *Buat video* putih. Durasi, Auto edit, dan pilihan bagian lirik ada di bagian bawah (gulir).
+
 ## Struktur kode (mirip pola Metrolist)
 ```
 app/src/main/java/id/oscarmandala/otacix/

@@ -99,10 +99,14 @@ object PosterRenderer {
         blob(0x77064A94, W * 0.8f, H * 0.95f, 800f)
     }
 
+    /** Huruf pilihan (biasa, tebal) untuk satu utas penggambaran, dipakai Video Lirik gaya Kartu pemutar. */
+    internal val cardFont = ThreadLocal<Pair<Typeface, Typeface>?>()
+
     internal fun text(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean = false, center: Boolean = false, maxW: Float = 920f, right: Boolean = false) {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG)
         tp.textSize = size; tp.color = color
-        tp.typeface = Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL)
+        val cf = cardFont.get()
+        tp.typeface = if (cf != null) (if (bold) cf.second else cf.first) else Typeface.create(Typeface.DEFAULT, if (bold) Typeface.BOLD else Typeface.NORMAL)
         val t = TextUtils.ellipsize(s, tp, maxW, TextUtils.TruncateAt.END).toString()
         tp.textAlign = when {
             center -> Paint.Align.CENTER

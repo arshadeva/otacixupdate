@@ -9,6 +9,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,7 +40,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,8 +73,10 @@ fun fmtTime(ms: Long): String {
 fun Txt(
     text: String, size: TextUnit = 14.sp, weight: FontWeight = FontWeight.Normal, color: Color = Color.White,
     maxLines: Int = Int.MAX_VALUE, align: TextAlign? = null, modifier: Modifier = Modifier,
+    family: androidx.compose.ui.text.font.FontFamily = Jakarta,
+    lineHeight: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
 ) = Text(
-    text = text, fontSize = size, fontWeight = weight, color = color, maxLines = maxLines,
+    text = text, fontSize = size, fontWeight = weight, color = color, maxLines = maxLines, fontFamily = family, lineHeight = lineHeight,
     overflow = TextOverflow.Ellipsis, textAlign = align, modifier = modifier,
 )
 
@@ -193,5 +204,31 @@ fun TrackRow(t: Track, modifier: Modifier = Modifier, onMore: (() -> Unit)? = nu
             Txt(t.artist, 12.5.sp, color = Color.White.copy(alpha = 0.6f), maxLines = 1, modifier = Modifier.padding(top = 2.dp))
         }
         if (onMore != null) IconBtn(Ic.More, 36.dp, 20.dp, Color.White.copy(alpha = 0.8f), onClick = onMore)
+    }
+}
+
+
+/** Bilah tipis (seek / volume) seperti di video: jalur abu-abu, isi putih, tanpa kenop. */
+@Composable
+fun ThinBar(value: Float, onChange: (Float) -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier, barHeight: androidx.compose.ui.unit.Dp = 5.dp) {
+    var w by remember { mutableFloatStateOf(1f) }
+    val change by rememberUpdatedState(onChange)
+    val done by rememberUpdatedState(onDone)
+    Box(
+        modifier.fillMaxWidth().height(30.dp)
+            .onSizeChanged { w = it.width.toFloat().coerceAtLeast(1f) }
+            .pointerInput(Unit) { detectTapGestures { change((it.x / w).coerceIn(0f, 1f)); done() } }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures(
+                    onDragStart = { change((it.x / w).coerceIn(0f, 1f)) },
+                    onDragEnd = { done() },
+                    onDragCancel = { done() },
+                ) { c, _ -> c.consume(); change((c.position.x / w).coerceIn(0f, 1f)) }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Box(Modifier.fillMaxWidth().height(barHeight).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.28f))) {
+            Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White))
+        }
     }
 }

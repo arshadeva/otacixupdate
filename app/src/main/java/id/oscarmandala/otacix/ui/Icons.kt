@@ -6,9 +6,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 
-private fun icon(name: String, d: String): ImageVector =
+private fun icon(name: String, d: String, evenOdd: Boolean = false): ImageVector =
     ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).addPath(
         pathData = PathParser().parsePathString(d).toNodes(),
+        pathFillType = if (evenOdd) androidx.compose.ui.graphics.PathFillType.EvenOdd else androidx.compose.ui.graphics.PathFillType.NonZero,
         fill = SolidColor(Color.Black),
     ).build()
 
@@ -48,6 +49,15 @@ object Ic {
     val Star by lazy { icon("star", "M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z") }
     val Sparkle by lazy { icon("sparkle", "M12,2l2.4,7.6L22,12l-7.6,2.4L12,22l-2.4,-7.6L2,12l7.6,-2.4z") }
     val Flame by lazy { icon("flame", "M12,2C12.5,5 16.5,7 16.5,12.2A4.5,4.5 0 0,1 7.5,12.2C7.5,10.4 8.3,9.2 9.3,8.2C9.5,9.7 10.2,10.5 11,10.7C11.4,7.6 10.4,5 12,2z") }
+    val Sync by lazy { icon("sync", "M12,4V1L8,5l4,4V6c3.31,0 6,2.69 6,6 0,1.01 -0.25,1.97 -0.7,2.8l1.46,1.46C19.54,15.03 20,13.57 20,12c0,-4.42 -3.58,-8 -8,-8zM12,18c-3.31,0 -6,-2.69 -6,-6 0,-1.01 0.25,-1.97 0.7,-2.8L5.24,7.74C4.46,8.97 4,10.43 4,12c0,4.42 3.58,8 8,8v3l4,-4 -4,-4v3z") }
+    val Rewind by lazy { icon("rewind", "M11,18V6l-8.5,6 8.5,6zM11.5,12l8.5,6V6l-8.5,6z") }
+    val Forward by lazy { icon("forward", "M4,18l8.5,-6L4,6v12zM13,6v12l8.5,-6L13,6z") }
+    val VolLow by lazy { icon("vol_low", "M7,9v6h4l5,5V4l-5,5H7z") }
+    val VolHigh by lazy { icon("vol_high", "M3,9v6h4l5,5V4L7,9H3zM16.5,12c0,-1.77 -1.02,-3.29 -2.5,-4.03v8.05c1.48,-0.73 2.5,-2.25 2.5,-4.02zM14,3.23v2.06c2.89,0.86 5,3.54 5,6.71s-2.11,5.85 -5,6.71v2.06c4.01,-0.91 7,-4.49 7,-8.77s-2.99,-7.86 -7,-8.77z") }
+    val Bluetooth by lazy { icon("bluetooth", "M17.71,7.71L12,2h-1v7.59L6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 11,14.41V22h1l5.71,-5.71 -4.3,-4.29 4.3,-4.29zM13,5.83l1.88,1.88L13,9.59V5.83zM14.88,16.29L13,18.17v-3.76l1.88,1.88z") }
+    val Expand by lazy { icon("expand", "M7,14H5v5h5v-2H7v-3zM5,10h2V7h3V5H5v5zM17,17h-3v2h5v-5h-2v3zM14,5v2h3v3h2V5h-5z") }
+    val Mic by lazy { icon("mic", "M12,14c1.66,0 3,-1.34 3,-3V5c0,-1.66 -1.34,-3 -3,-3S9,3.34 9,5v6c0,1.66 1.34,3 3,3zM17.3,11c0,3 -2.54,5.1 -5.3,5.1S6.7,14 6.7,11H5c0,3.41 2.72,6.23 6,6.72V21h2v-3.28c3.28,-0.48 6,-3.3 6,-6.72h-1.7z") }
+    val Bubble by lazy { icon("bubble", "M5,2h14a3,3 0 0 1 3,3v10a3,3 0 0 1 -3,3H8l-5,4V5a3,3 0 0 1 2,-3zM7,7h3.5v3.2L9.3,13H8l0.9,-2.3H7zM13,7h3.5v3.2L15.3,13H14l0.9,-2.3H13z", evenOdd = true) }
     val Speed by lazy { icon("speed", "M20.38,8.57l-1.23,1.85a8,8 0,0 1,-0.22 7.58H5.07A8,8 0,0 1,15.58 6.85l1.85,-1.23A10,10 0,0 0,3.35 19a2,2 0,0 0,1.72 1h13.85a2,2 0,0 0,1.74 -1,10 10,0 0,0 -0.27,-10.44zM10.59,15.41a2,2 0,0 0,2.83 0l5.66,-8.49 -8.49,5.66a2,2 0,0 0,0 2.83z") }
 }
 

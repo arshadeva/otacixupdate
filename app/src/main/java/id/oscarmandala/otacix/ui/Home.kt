@@ -143,7 +143,7 @@ fun HomeScreen(ui: UiState) {
         item {
             Row(
                 Modifier.padding(horizontal = 16.dp, vertical = 26.dp).fillMaxWidth().tap { ui.poster = true }
-                    .glass(RoundedCornerShape(28.dp), tint = Yellow, strength = 1.2f).padding(20.dp),
+                    .glass(RoundedCornerShape(28.dp), strength = 1.2f).padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Column(Modifier.weight(1f)) {
@@ -157,7 +157,7 @@ fun HomeScreen(ui: UiState) {
         item {
             Row(
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = 26.dp).fillMaxWidth().tap { ui.lyricVideo = true }
-                    .glass(RoundedCornerShape(28.dp), tint = BlueBright, strength = 1.2f).padding(20.dp),
+                    .glass(RoundedCornerShape(28.dp), strength = 1.2f).padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Column(Modifier.weight(1f)) {

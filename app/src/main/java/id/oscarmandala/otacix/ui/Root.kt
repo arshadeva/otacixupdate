@@ -69,6 +69,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
@@ -178,32 +179,42 @@ private fun AppContent(ui: UiState) {
     var lastPlaylist by remember { mutableStateOf("liked") }
     ui.playlist?.let { lastPlaylist = it }
 
+    // Liquid glass sungguhan (blur + zoom + refraksi pelangi) hanya di HP spek atas & Android 12+
+    val liquidOn = tier == Tier.FULL && Build.VERSION.SDK_INT >= 31
+    val backdropLayer = rememberGraphicsLayer()
+    val backdrop = remember(backdropLayer) { Backdrop(backdropLayer) }
+
     Box(Modifier.fillMaxSize()) {
-        AuroraBackground(accent)
+        // SUMBER latar: aurora + isi layar. Kaca melayang di bawah diletakkan DI LUAR kotak ini.
+        Box(Modifier.fillMaxSize().then(if (liquidOn) Modifier.backdropSource(backdrop) else Modifier)) {
+            AuroraBackground(accent)
 
-        Box(Modifier.fillMaxSize()) {
-            when (ui.tab) {
-                0 -> HomeScreen(ui)
-                1 -> SearchScreen(ui)
-                2 -> LibraryScreen(ui)
-                else -> ProfileScreen(ui)
+            Box(Modifier.fillMaxSize()) {
+                when (ui.tab) {
+                    0 -> HomeScreen(ui)
+                    1 -> SearchScreen(ui)
+                    2 -> LibraryScreen(ui)
+                    else -> ProfileScreen(ui)
+                }
+            }
+
+            AnimatedVisibility(
+                visible = ui.playlist != null,
+                enter = slideInHorizontally(tween(320)) { it } + fadeIn(tween(200)),
+                exit = slideOutHorizontally(tween(260)) { it } + fadeOut(tween(200)),
+            ) {
+                Box(Modifier.fillMaxSize().background(Navy)) {
+                    AuroraBackground(accent)
+                    PlaylistScreen(ui, lastPlaylist)
+                }
             }
         }
 
-        AnimatedVisibility(
-            visible = ui.playlist != null,
-            enter = slideInHorizontally(tween(320)) { it } + fadeIn(tween(200)),
-            exit = slideOutHorizontally(tween(260)) { it } + fadeOut(tween(200)),
-        ) {
-            Box(Modifier.fillMaxSize().background(Navy)) {
-                AuroraBackground(accent)
-                PlaylistScreen(ui, lastPlaylist)
+        CompositionLocalProvider(LocalBackdrop provides (if (liquidOn) backdrop else null)) {
+            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MiniPlayer(ui, p)
+                NavBar(ui)
             }
-        }
-
-        Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MiniPlayer(ui, p)
-            NavBar(ui)
         }
 
         AnimatedVisibility(
@@ -247,7 +258,11 @@ private fun NavBar(ui: UiState) {
 
     BoxWithConstraints(Modifier.padding(horizontal = 14.dp).widthIn(max = 560.dp).fillMaxWidth()) {
         // badan bar: kaca bening (tidak dipotong, supaya gelembung boleh membesar keluar dari bar)
-        Box(Modifier.matchParentSize().glass(RoundedCornerShape(34.dp), base = Navy.copy(alpha = if (tier == Tier.LITE) 0.82f else 0.28f)))
+        val liquid = LocalBackdrop.current != null
+        val barShape = RoundedCornerShape(34.dp)
+        Box(Modifier.matchParentSize().glass(barShape, base = Navy.copy(alpha = if (tier == Tier.LITE) 0.82f else if (liquid) 0f else 0.28f))) {
+            LiquidLayer(Modifier.fillMaxSize(), barShape, 34.dp, base = Navy.copy(alpha = 0.10f), blur = 9.dp, bend = 10.dp, rim = 20.dp)
+        }
 
         val cellDp = (maxWidth - 12.dp) / 4
         val cellPx = with(density) { cellDp.toPx() }
@@ -336,8 +351,10 @@ private fun NavBar(ui: UiState) {
                         scaleX = b * (1f + stretch.value)
                         scaleY = b * (1f - stretch.value * 0.6f)
                     }
-                    .glassBubble(RoundedCornerShape(29.dp)) { ((bulge.value - 1f) / 0.2f).coerceIn(0f, 1f) }
-            )
+                    .glassBubble(RoundedCornerShape(29.dp), liquid = liquid) { ((bulge.value - 1f) / 0.2f).coerceIn(0f, 1f) }
+            ) {
+                LiquidLayer(Modifier.fillMaxSize(), RoundedCornerShape(29.dp), 29.dp, blur = 1.5.dp, bend = 16.dp, rim = 24.dp, aberration = 0.6f)
+            }
             Row(Modifier.fillMaxWidth()) {
                 val hover = if (dragging) ((dragX + cellPx / 2f) / cellPx).toInt().coerceIn(0, 3) else ui.tab
                 items.forEachIndexed { i, (label, icon) ->
@@ -374,8 +391,9 @@ private fun MiniPlayer(ui: UiState, p: PlayerUi) {
     Box(
         Modifier.padding(horizontal = 14.dp).widthIn(max = 560.dp).fillMaxWidth()
             .tap { ui.playerOpen = true }
-            .glass(RoundedCornerShape(30.dp), base = Navy.copy(alpha = if (LocalTier.current == Tier.LITE) 0.82f else 0.32f))
+            .glass(RoundedCornerShape(30.dp), base = Navy.copy(alpha = if (LocalTier.current == Tier.LITE) 0.82f else if (LocalBackdrop.current != null) 0f else 0.32f))
     ) {
+        LiquidLayer(Modifier.matchParentSize(), RoundedCornerShape(30.dp), 30.dp, base = Navy.copy(alpha = 0.12f), blur = 9.dp, bend = 12.dp, rim = 22.dp)
         Row(
             Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -12,8 +12,8 @@ android {
         applicationId = "id.oscarmandala.otacix"
         minSdk = 24            // Android 7.0 -> HP lama / spek rendah tetap bisa
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.3.1"
+        versionCode = 7
+        versionName = "1.4.1"
     }
 
     buildTypes {

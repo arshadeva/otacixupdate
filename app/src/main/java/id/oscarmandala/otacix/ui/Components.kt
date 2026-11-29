@@ -112,7 +112,7 @@ fun Mosaic(tracks: List<Track>, modifier: Modifier = Modifier, radius: Dp = 18.d
 fun Chip(text: String, selected: Boolean = false, icon: ImageVector? = null, emoji: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.tap(onClick)
-            .glass(RoundedCornerShape(18.dp), tint = if (selected) Yellow else Color.White, strength = if (selected) 1.7f else 1f)
+            .glass(RoundedCornerShape(18.dp), tint = Color.White, strength = if (selected) 2.2f else 1f)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {

@@ -1,6 +1,10 @@
 package id.oscarmandala.otacix
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
+import id.oscarmandala.otacix.island.IslandOverlay
+import kotlinx.coroutines.flow.MutableStateFlow
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
@@ -19,6 +23,19 @@ class OtacixApp : Application(), ImageLoaderFactory {
         tier = Device.resolve(this, store.db.value.perf)
         repo = Repo()
         player = PlayerController(this, store)
+
+        // lacak apakah salah satu layar Otacix sedang terlihat (Dynamic Island hanya muncul saat aplikasi di latar)
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            private var started = 0
+            override fun onActivityStarted(activity: Activity) { started++; foreground.value = true }
+            override fun onActivityStopped(activity: Activity) { started--; if (started <= 0) { started = 0; foreground.value = false } }
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
+        island = IslandOverlay(this).also { it.start() }
     }
 
     override fun newImageLoader(): ImageLoader {
@@ -40,6 +57,8 @@ class OtacixApp : Application(), ImageLoaderFactory {
         lateinit var store: Store
         lateinit var repo: Repo
         lateinit var player: PlayerController
+        lateinit var island: IslandOverlay
+        val foreground = MutableStateFlow(false)
         @Volatile var tier: Tier = Tier.FULL
     }
 }

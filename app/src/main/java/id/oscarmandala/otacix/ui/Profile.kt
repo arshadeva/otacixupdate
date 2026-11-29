@@ -29,6 +29,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.oscarmandala.otacix.LockLyricsActivity
 import id.oscarmandala.otacix.OtacixApp
 import id.oscarmandala.otacix.data.Store
+import id.oscarmandala.otacix.island.IslandAccessibilityService
 import id.oscarmandala.otacix.player.AudioCache
 import id.oscarmandala.otacix.util.Device
 import id.oscarmandala.otacix.util.Tier
@@ -64,6 +67,14 @@ fun ProfileScreen(ui: UiState) {
     var confirmClear by remember { mutableStateOf(false) }
     var support by remember { mutableStateOf(false) }
     val lockOn by store.lockLyrics.collectAsStateWithLifecycle()
+    val islandOn by store.island.collectAsStateWithLifecycle()
+    val islandY by store.islandY.collectAsStateWithLifecycle()
+    var canOverlay by remember { mutableStateOf(OtacixApp.island.canDraw()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { canOverlay = OtacixApp.island.canDraw() }
+    val a11yOn by IslandAccessibilityService.active.collectAsStateWithLifecycle()
+    val openOverlaySettings = {
+        ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}")))
+    }
     var cacheMb by remember { mutableStateOf(AudioCache.sizeBytes(ctx) / 1_048_576L) }
 
     val exportL = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
@@ -123,7 +134,7 @@ fun ProfileScreen(ui: UiState) {
             Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(26.dp)).padding(16.dp)) {
                 Txt(if (tier == Tier.FULL) "Mode aktif: Penuh (liquid glass lengkap)" else "Mode aktif: Hemat (ringan untuk HP spek rendah)", 14.sp, FontWeight.SemiBold)
                 Txt(
-                    if (tier == Tier.FULL) "Aurora bergerak, kilau kaca mengikuti kemiringan HP, warna latar mengikuti sampul lagu, cache audio 512 MB."
+                    if (tier == Tier.FULL) "Aurora bergerak, kaca bening dengan blur + zoom + tepi pelangi (Android 13+), kilau mengikuti kemiringan HP, warna latar mengikuti sampul lagu, cache audio 512 MB."
                     else "Animasi berat, kilau sensor, dan warna sampul dimatikan. Cache audio 128 MB. Pemutaran tetap penuh.",
                     12.5.sp, color = Color.White.copy(alpha = 0.65f), modifier = Modifier.padding(top = 6.dp, bottom = 12.dp),
                 )
@@ -155,7 +166,7 @@ fun ProfileScreen(ui: UiState) {
         item {
             Row(
                 Modifier.padding(horizontal = 16.dp).fillMaxWidth().tap { support = true }
-                    .glass(RoundedCornerShape(26.dp), tint = Yellow, strength = 1.2f).padding(16.dp),
+                    .glass(RoundedCornerShape(26.dp), strength = 1.2f).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Column(Modifier.weight(1f)) {
@@ -163,6 +174,43 @@ fun ProfileScreen(ui: UiState) {
                     Txt("Bantu Oscar Mandala terus mengembangkan Otacix.", 12.5.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 3.dp))
                 }
                 Icon(Ic.Heart, null, Modifier.size(28.dp), tint = Yellow)
+            }
+        }
+
+        item { SectionTitle("Dynamic Island") }
+        item {
+            Column(Modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(26.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Txt(
+                    "Pulau kecil di tengah-atas layar yang muncul saat lagu diputar dan kamu sedang di aplikasi lain. Ketuk: membesar melayang (tanpa membuka Otacix) dengan sampul, judul, lirik berjalan, seek, jeda/lanjut, dan skip. Tahan lama: buka Otacix.",
+                    12.5.sp, color = Color.White.copy(alpha = 0.7f),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip("Nyala", islandOn) { store.setIsland(true); if (!canOverlay) openOverlaySettings() }
+                    Chip("Mati", !islandOn) { store.setIsland(false) }
+                }
+                if (!canOverlay) PillButton("Beri izin tampil di atas aplikasi lain", Ic.Expand, modifier = Modifier.fillMaxWidth()) { openOverlaySettings() }
+                else Txt("Izin tampil di atas aplikasi lain sudah aktif.", 12.sp, color = Color.White.copy(alpha = 0.5f))
+                if (!canOverlay) {
+                    Txt(
+                        if (a11yOn) "Jalur Aksesibilitas aktif: pulau tampil tanpa izin overlay."
+                        else "Menu izin di atas tidak ada di HP-mu? Aktifkan Otacix di Aksesibilitas sebagai gantinya (hanya untuk menggambar pulau, tidak membaca layar).",
+                        12.sp, color = Color.White.copy(alpha = 0.6f),
+                    )
+                    if (!a11yOn) PillButton("Buka pengaturan Aksesibilitas", modifier = Modifier.fillMaxWidth()) {
+                        ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    }
+                    if (!a11yOn) Txt(
+                        "Bila tombolnya abu-abu (\"Pengaturan dibatasi\"): Info aplikasi Otacix → titik tiga di kanan atas → Izinkan pengaturan dibatasi.",
+                        12.sp, color = Color.White.copy(alpha = 0.45f),
+                    )
+                }
+                Txt("Posisi (sesuaikan dengan letak kamera depan HP-mu)", 12.5.sp, FontWeight.SemiBold, Color.White.copy(alpha = 0.8f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip("Atas", islandY == 0) { store.setIslandY(0) }
+                    Chip("Tengah", islandY == 1) { store.setIslandY(1) }
+                    Chip("Bawah", islandY == 2) { store.setIslandY(2) }
+                }
+                Txt("Pulau hanya tampil saat Otacix di latar belakang, dan hilang sendiri bila lagu dijeda lebih dari 2 menit.", 12.sp, color = Color.White.copy(alpha = 0.5f))
             }
         }
 
@@ -207,7 +255,7 @@ fun ProfileScreen(ui: UiState) {
 
         item {
             Column(Modifier.fillMaxWidth().padding(top = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Txt("Otacix 1.1", 14.sp, FontWeight.Bold, Yellow)
+                Txt("Otacix 1.4", 14.sp, FontWeight.Bold, Yellow)
                 Txt("by Oscar Mandala", 12.sp, color = Color.White.copy(alpha = 0.55f))
             }
         }

@@ -32,6 +32,9 @@ APK ini versi *debug* (bisa langsung dipasang di HP). Workflow ada di `.github/w
 - Semua ikon memakai vektor SVG (tanpa emoji).
 - **Cadangkan / Pulihkan** data (JSON).
 
+- **Liquid glass bening (v1.4)**: warna kuning dihapus dari kaca, jadi bening. Bar navigasi, mini player, dan gelembung navigasi sekarang benar-benar mem-**blur + zoom** latar di belakangnya, dengan tepi yang membelokkan cahaya dan **pecahan warna pelangi** di sisi kiri-kanan (Android 13+; Android 12 blur saja).
+- **Dynamic Island (v1.4)**: pulau hitam kecil di tengah-atas layar saat lagu diputar dan aplikasi di latar belakang. Ketuk -> membesar melayang (tidak membuka aplikasi): sampul, judul, lirik berjalan, seek, jeda/lanjut, skip. Tahan lama -> buka Otacix. Berwarna kaca bening (bukan hitam). Aktifkan di tab **Kamu -> Dynamic Island**: pakai izin "Tampil di atas aplikasi lain", atau bila menu itu tidak ada di HP-mu, aktifkan layanan **Aksesibilitas** Otacix (hanya untuk menggambar pulau).
+
 ### Mode performa (otomatis)
 | | **Hemat** (HP spek rendah) | **Penuh** (HP spek atas) |
 |---|---|---|

@@ -13,7 +13,7 @@ android {
         minSdk = 24            // Android 7.0 -> HP lama / spek rendah tetap bisa
         targetSdk = 35
         versionCode = 8
-        versionName = "1.4.2"
+        versionName = "1.4.3"
     }
 
     buildTypes {
@@ -54,7 +54,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 
     // Pemutar + layanan latar belakang (sama seperti Metrolist: Media3 ExoPlayer + MediaSession)
-    val media3 = "1.4.2"
+    val media3 = "1.4.1"
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-session:$media3")
     implementation("androidx.media3:media3-datasource:$media3")

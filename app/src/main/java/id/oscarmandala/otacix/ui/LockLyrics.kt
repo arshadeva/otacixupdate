@@ -173,7 +173,7 @@ fun LockLyricsScreen(resumed: Boolean, onUnlock: () -> Unit) {
             if (t != null) {
                 val frac = if (prog.dur > 0) (pos.toFloat() / prog.dur).coerceIn(0f, 1f) else 0f
                 Column(
-                    Modifier.fillMaxWidth().glass(RoundedCornerShape(36.dp), tint = accent, strength = 1.6f).padding(horizontal = 18.dp, vertical = 16.dp),
+                    Modifier.fillMaxWidth().glass(RoundedCornerShape(36.dp), tint = Color.White, strength = 1.6f).padding(horizontal = 18.dp, vertical = 16.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Cover(t.cover, Modifier.size(56.dp), 14.dp)

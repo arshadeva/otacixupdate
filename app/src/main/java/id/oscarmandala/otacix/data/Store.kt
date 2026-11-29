@@ -17,6 +17,16 @@ class Store(ctx: Context) {
     val lockLyrics: StateFlow<Boolean> = _lockLyrics
     fun setLockLyrics(v: Boolean) { _lockLyrics.value = v; sp.edit().putBoolean("lock_lyrics", v).apply() }
 
+    // ---- Dynamic Island (jendela melayang di atas aplikasi lain) ----
+    private val _island = MutableStateFlow(sp.getBoolean("island", false))
+    val island: StateFlow<Boolean> = _island
+    fun setIsland(v: Boolean) { _island.value = v; sp.edit().putBoolean("island", v).apply() }
+
+    /** Tinggi posisi pulau: 0 = paling atas, 1 = tengah, 2 = agak turun (menyesuaikan letak kamera depan). */
+    private val _islandY = MutableStateFlow(sp.getInt("island_y", 1))
+    val islandY: StateFlow<Int> = _islandY
+    fun setIslandY(v: Int) { _islandY.value = v; sp.edit().putInt("island_y", v).apply() }
+
     val removeBgKey: String get() = sp.getString("removebg_key", "").orEmpty()
     fun setRemoveBgKey(k: String) { sp.edit().putString("removebg_key", k.trim()).apply() }
 
